@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block title %}{{ server.name }}{% endblock %}
+{% block page_title %}{{ server.name }}{% endblock %}
+{% block page_subtitle %}Detail informasi dan log server{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'server_edit' server.pk %}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Edit</a>
+  <a href="{% url 'server_list' %}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Kembali</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="margin-bottom:20px;">
+  <!-- INFO SERVER -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="fas fa-server" style="color:var(--accent); margin-right:6px;"></i> Informasi Server</span>
+      <span class="server-status-dot dot-{{ server.status }}"></span>
+      <span class="badge badge-{{ server.status }}">{{ server.get_status_display }}</span>
+    </div>
+    <div class="card-body">
+      <div class="detail-info-grid">
+        <div class="detail-info-item">
+          <div class="detail-info-label">Nama</div>
+          <div class="detail-info-value">{{ server.name }}</div>
+        </div>
+        <div class="detail-info-item">
+          <div class="detail-info-label">IP Address</div>
+          <div class="detail-info-value"><code style="color:var(--accent-green);">{{ server.ip_address }}</code></div>
+        </div>
+        <div class="detail-info-item">
+          <div class="detail-info-label">Hostname</div>
+          <div class="detail-info-value">{{ server.hostname|default:"-" }}</div>
+        </div>
+        <div class="detail-info-item">
+          <div class="detail-info-label">Tipe</div>
+          <div class="detail-info-value">{{ server.get_server_type_display }}</div>
+        </div>
+        <div class="detail-info-item">
+          <div class="detail-info-label">Sistem Operasi</div>
+          <div class="detail-info-value">{{ server.os|default:"-" }}</div>
+        </div>
+        <div class="detail-info-item">
+          <div class="detail-info-label">Lokasi</div>
+          <div class="detail-info-value">{{ server.location|default:"-" }}</div>
+        </div>
+        <div class="detail-info-item">
+          <div class="detail-info-label">CPU</div>
+          <div class="detail-info-value">{{ server.cpu_cores }} Core</div>
+        </div>
+        <div class="detail-info-item">
+          <div class="detail-info-label">RAM</div>
+          <div class="detail-info-value">{{ server.ram_gb }} GB</div>
+        </div>
+        <div class="detail-info-item">
+          <div class="detail-info-label">Storage</div>
+          <div class="detail-info-value">{{ server.storage_gb }} GB</div>
+        </div>
+        <div class="detail-info-item">
+          <div class="detail-info-label">Grup</div>
+          <div class="detail-info-value">{{ server.group.name|default:"-" }}</div>
+        </div>
+      </div>
+      {% if server.description %}
+      <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+        <div class="detail-info-label">Deskripsi</div>
+        <div class="detail-info-value" style="margin-top:4px;">{{ server.description }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- UPDATE STATUS + LOG -->
+  <div>
+    <div class="card mb-3" style="margin-bottom:16px;">
+      <div class="card-header"><span class="card-title"><i class="fas fa-sync" style="color:var(--accent-yellow); margin-right:6px;"></i> Update Status</span></div>
+      <div class="card-body">
+        <form method="post" action="{% url 'update_server_status' server.pk %}">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">Status Baru</label>
+            <select name="status" class="form-select">
+              <option value="up" {% if server.status == 'up' %}selected{% endif %}>✅ Online</option>
+              <option value="down" {% if server.status == 'down' %}selected{% endif %}>🔴 Offline</option>
+              <option value="maintenance" {% if server.status == 'maintenance' %}selected{% endif %}>🔧 Maintenance</option>
+              <option value="warning" {% if server.status == 'warning' %}selected{% endif %}>⚠️ Warning</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Update Status</button>
+        </form>
+
+        <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+          <form method="post" action="{% url 'uptime_log_add' server.pk %}">
+            {% csrf_token %}
+            <div class="form-group">
+              <label class="form-label">Tambah Log Manual</label>
+              <select name="status" class="form-select" style="margin-bottom:8px;">
+                <option value="up">Online</option>
+                <option value="down">Offline</option>
+                <option value="maintenance">Maintenance</option>
+                <option value="warning">Warning</option>
+              </select>
+              <input type="number" name="response_time_ms" class="form-control" placeholder="Response time (ms)" style="margin-bottom:8px;">
+              <input type="text" name="note" class="form-control" placeholder="Catatan...">
+            </div>
+            <button type="submit" class="btn btn-secondary" style="width:100%;">Tambah Log</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- INCIDENTS -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-exclamation-triangle" style="color:var(--accent-orange); margin-right:6px;"></i> Incident</span>
+        <a href="{% url 'incident_create' %}" class="btn btn-secondary btn-xs">+ Baru</a>
+      </div>
+      {% if incidents %}
+        <div style="padding:8px 0;">
+          {% for incident in incidents %}
+          <div style="padding:10px 16px; border-bottom:1px solid var(--border);">
+            <a href="{% url 'incident_detail' incident.pk %}" style="color:var(--text-primary); text-decoration:none; font-size:13px; font-weight:500;">
+              {{ incident.title|truncatechars:40 }}
+            </a>
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <span class="badge badge-{{ incident.severity }}">{{ incident.get_severity_display }}</span>
+              <span class="badge badge-{{ incident.status }}">{{ incident.get_status_display }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding:24px;"><div class="empty-icon">✅</div><p>Tidak ada incident</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- UPTIME LOGS -->
+<div class="card">
+  <div class="card-header"><span class="card-title"><i class="fas fa-history" style="color:var(--accent-purple); margin-right:6px;"></i> Riwayat Uptime Log</span></div>
+  {% if logs %}
+    <div class="table-wrapper" style="border:none; border-radius:0;">
+      <table>
+        <thead><tr><th>Waktu</th><th>Status</th><th>Response Time</th><th>Catatan</th></tr></thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td class="td-muted">{{ log.checked_at|date:"d M Y H:i" }}</td>
+            <td><span class="badge badge-{{ log.status }}">{{ log.get_status_display }}</span></td>
+            <td class="td-muted">{% if log.response_time_ms %}{{ log.response_time_ms }} ms{% else %}-{% endif %}</td>
+            <td class="td-muted">{{ log.note|default:"-" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><div class="empty-icon">📋</div><p>Belum ada log uptime</p></div>
+  {% endif %}
+</div>
+{% endblock %}

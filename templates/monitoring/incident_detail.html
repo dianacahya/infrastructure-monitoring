@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}{{ incident.title }}{% endblock %}
+{% block page_title %}Detail Incident{% endblock %}
+{% block page_subtitle %}{{ incident.title }}{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'incident_edit' incident.pk %}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Edit</a>
+  <a href="{% url 'incident_list' %}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Kembali</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Informasi Incident</span>
+      <div style="display:flex; gap:6px;">
+        <span class="badge badge-{{ incident.severity }}">{{ incident.get_severity_display }}</span>
+        <span class="badge badge-{{ incident.status }}">{{ incident.get_status_display }}</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="detail-info-grid">
+        <div class="detail-info-item">
+          <div class="detail-info-label">Server</div>
+          <div class="detail-info-value"><a href="{% url 'server_detail' incident.server.pk %}" style="color:var(--accent);">{{ incident.server.name }}</a></div>
+        </div>
+        <div class="detail-info-item">
+          <div class="detail-info-label">Dilaporkan Oleh</div>
+          <div class="detail-info-value">{{ incident.reported_by.username|default:"-" }}</div>
+        </div>
+        <div class="detail-info-item">
+          <div class="detail-info-label">Ditangani Oleh</div>
+          <div class="detail-info-value">{{ incident.assigned_to.username|default:"Belum ditentukan" }}</div>
+        </div>
+        <div class="detail-info-item">
+          <div class="detail-info-label">Mulai Terjadi</div>
+          <div class="detail-info-value">{{ incident.started_at|date:"d M Y H:i" }}</div>
+        </div>
+        <div class="detail-info-item">
+          <div class="detail-info-label">Diselesaikan</div>
+          <div class="detail-info-value">{% if incident.resolved_at %}{{ incident.resolved_at|date:"d M Y H:i" }}{% else %}-{% endif %}</div>
+        </div>
+        <div class="detail-info-item">
+          <div class="detail-info-label">Dibuat</div>
+          <div class="detail-info-value">{{ incident.created_at|date:"d M Y H:i" }}</div>
+        </div>
+      </div>
+      <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+        <div class="detail-info-label">Deskripsi</div>
+        <div style="margin-top:8px; color:var(--text-primary); line-height:1.7;">{{ incident.description }}</div>
+      </div>
+      {% if incident.resolution %}
+      <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+        <div class="detail-info-label" style="color:var(--accent-green);">Resolusi</div>
+        <div style="margin-top:8px; color:var(--text-primary); line-height:1.7;">{{ incident.resolution }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    {% if incident.status != 'resolved' %}
+    <div class="card">
+      <div class="card-header"><span class="card-title"><i class="fas fa-check-circle" style="color:var(--accent-green); margin-right:6px;"></i> Selesaikan Incident</span></div>
+      <div class="card-body">
+        <form method="post" action="{% url 'incident_resolve' incident.pk %}">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">Resolusi / Tindakan yang Dilakukan</label>
+            <textarea name="resolution" class="form-control" rows="4" placeholder="Jelaskan langkah-langkah penyelesaian..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-success" style="width:100%;"><i class="fas fa-check"></i> Tandai Selesai</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="card-body" style="text-align:center; padding:32px;">
+        <div style="font-size:40px; margin-bottom:12px;">✅</div>
+        <div style="font-size:15px; font-weight:600; color:var(--accent-green);">Incident Telah Diselesaikan</div>
+        <div class="text-muted text-sm" style="margin-top:8px;">{{ incident.resolved_at|date:"d M Y H:i" }}</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

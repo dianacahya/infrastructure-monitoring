@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}DianaDevs{% endblock %} — Infrastructure Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="{% url 'dashboard' %}" class="logo">
+      <div class="logo-icon">🖥️</div>
+      <div>
+        <span class="logo-text">DianaDevs</span>
+        <span class="logo-sub">Infrastructure Monitor</span>
+      </div>
+    </a>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <span class="nav-icon"><i class="fas fa-th-large"></i></span> Dashboard
+    </a>
+
+    <div class="nav-section-label">Infrastruktur</div>
+    <a href="{% url 'server_list' %}" class="nav-link {% if 'server' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="fas fa-server"></i></span> Server
+    </a>
+
+    <div class="nav-section-label">Operasional</div>
+    <a href="{% url 'incident_list' %}" class="nav-link {% if 'incident' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="fas fa-exclamation-triangle"></i></span> Incident Log
+    </a>
+    <a href="{% url 'alert_list' %}" class="nav-link {% if 'alert' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="fas fa-bell"></i></span> Alerts
+    </a>
+    <a href="{% url 'oncall_list' %}" class="nav-link {% if 'oncall' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="fas fa-calendar-check"></i></span> On-Call Schedule
+    </a>
+
+    <div class="nav-section-label">Manajemen</div>
+    <a href="{% url 'user_list' %}" class="nav-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="fas fa-users"></i></span> Users
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">{{ request.user.username|first|upper }}</div>
+      <div>
+        <div class="user-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+        <div class="user-role">{% if request.user.profile %}{{ request.user.profile.get_role_display }}{% else %}Engineer{% endif %}</div>
+      </div>
+    </div>
+    <a href="{% url 'profile' %}" class="nav-link"><span class="nav-icon"><i class="fas fa-sliders-h"></i></span> Pengaturan</a>
+    <a href="{% url 'logout' %}" class="nav-link"><span class="nav-icon"><i class="fas fa-sign-out-alt"></i></span> Logout</a>
+  </div>
+</aside>
+
+<div class="main-content">
+  <div class="topbar">
+    <div class="topbar-title">
+      <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+      <p>{% block page_subtitle %}{% endblock %}</p>
+    </div>
+    <div class="topbar-actions">{% block topbar_actions %}{% endblock %}</div>
+  </div>
+
+  <div class="page-content">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}error{% else %}{{ message.tags }}{% endif %}">
+          <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}times-circle{% else %}info-circle{% endif %}"></i>
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

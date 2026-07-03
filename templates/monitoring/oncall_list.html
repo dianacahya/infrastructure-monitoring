@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}On-Call Schedule{% endblock %}
+{% block page_title %}On-Call Schedule{% endblock %}
+{% block page_subtitle %}Jadwal siaga tim engineer{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'oncall_create' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Tambah Jadwal</a>
+{% endblock %}
+
+{% block content %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr><th>Engineer</th><th>Mulai</th><th>Selesai</th><th>Catatan</th><th>Status</th><th>Aksi</th></tr>
+    </thead>
+    <tbody>
+      {% for schedule in schedules %}
+      <tr>
+        <td>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="oncall-avatar" style="width:32px;height:32px;font-size:13px;">{{ schedule.user.username|first|upper }}</div>
+            <div>
+              <div style="font-weight:600;">{{ schedule.user.get_full_name|default:schedule.user.username }}</div>
+              <div class="td-muted">{{ schedule.user.username }}</div>
+            </div>
+          </div>
+        </td>
+        <td class="td-muted">{{ schedule.start_date|date:"d M Y" }}</td>
+        <td class="td-muted">{{ schedule.end_date|date:"d M Y" }}</td>
+        <td class="td-muted">{{ schedule.notes|default:"-" }}</td>
+        <td>
+          {% if schedule.start_date <= today and schedule.end_date >= today %}
+            <span class="badge badge-success">🟢 Aktif Sekarang</span>
+          {% elif schedule.start_date > today %}
+            <span class="badge badge-info">Mendatang</span>
+          {% else %}
+            <span class="badge badge-secondary">Selesai</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{% url 'oncall_delete' schedule.pk %}" class="btn btn-danger btn-xs"><i class="fas fa-trash"></i></a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📅</div><p>Belum ada jadwal on-call</p></div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

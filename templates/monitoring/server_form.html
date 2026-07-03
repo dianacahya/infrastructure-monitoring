@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}Isi data server dengan lengkap{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'server_list' %}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Kembali</a>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 720px;">
+  <div class="card">
+    <div class="card-header"><span class="card-title">{{ title }}</span></div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Nama Server *</label>
+            {{ form.name }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">IP Address *</label>
+            {{ form.ip_address }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hostname</label>
+            {{ form.hostname }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tipe Server</label>
+            {{ form.server_type }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Grup</label>
+            {{ form.group }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            {{ form.status }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sistem Operasi</label>
+            {{ form.os }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Lokasi / Data Center</label>
+            {{ form.location }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">CPU Cores</label>
+            {{ form.cpu_cores }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">RAM (GB)</label>
+            {{ form.ram_gb }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Storage (GB)</label>
+            {{ form.storage_gb }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Deskripsi</label>
+          {{ form.description }}
+        </div>
+        {% if form.errors %}
+          <div class="alert alert-error">
+            <i class="fas fa-times-circle"></i>
+            <div>{% for field, errors in form.errors.items %}{% for error in errors %}{{ error }}{% endfor %}{% endfor %}</div>
+          </div>
+        {% endif %}
+        <div style="display:flex; gap:10px; margin-top:8px;">
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+          <a href="{% url 'server_list' %}" class="btn btn-secondary">Batal</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

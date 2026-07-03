@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Hapus {{ type }}{% endblock %}
+{% block page_title %}Konfirmasi Hapus{% endblock %}
+{% block page_subtitle %}Tindakan ini tidak bisa dibatalkan{% endblock %}
+
+{% block content %}
+<div style="max-width:460px;margin:40px auto;">
+  <div class="card" style="border-color:rgba(239,68,68,0.3);box-shadow:0 8px 32px rgba(239,68,68,0.1);">
+    <div class="card-body" style="text-align:center;padding:44px;">
+      <div style="width:64px;height:64px;background:rgba(239,68,68,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;border:1px solid rgba(239,68,68,0.3);">
+        <i class="fas fa-trash" style="font-size:24px;color:var(--red-400);"></i>
+      </div>
+      <h3 style="color:var(--red-400);font-size:20px;margin-bottom:10px;">Hapus {{ type }}?</h3>
+      <p style="color:var(--text-secondary);margin-bottom:28px;line-height:1.6;">
+        Kamu yakin ingin menghapus <strong style="color:var(--text-primary);">{{ object }}</strong>?<br>
+        <span style="font-size:12px;color:var(--text-muted);">Tindakan ini tidak dapat dibatalkan.</span>
+      </p>
+      <form method="post" style="display:flex;gap:10px;justify-content:center;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i> Ya, Hapus</button>
+        <a href="javascript:history.back()" class="btn btn-secondary"><i class="fas fa-times"></i> Batal</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

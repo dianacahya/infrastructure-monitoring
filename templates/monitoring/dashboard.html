@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Ringkasan infrastruktur secara real-time{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'server_create' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Tambah Server</a>
+  <a href="{% url 'incident_create' %}" class="btn btn-secondary btn-sm"><i class="fas fa-flag"></i> Laporkan Incident</a>
+{% endblock %}
+
+{% block content %}
+<!-- STAT CARDS -->
+<div class="stat-grid">
+  <div class="stat-card purple">
+    <div class="stat-icon-wrap">🖥️</div>
+    <div class="stat-value">{{ total_servers }}</div>
+    <div class="stat-label">Total Server</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon-wrap">✅</div>
+    <div class="stat-value">{{ servers_up }}</div>
+    <div class="stat-label">Online</div>
+    <div class="stat-trend trend-up"><i class="fas fa-arrow-up"></i> Aktif sekarang</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon-wrap">🔴</div>
+    <div class="stat-value">{{ servers_down }}</div>
+    <div class="stat-label">Offline</div>
+  </div>
+  <div class="stat-card yellow">
+    <div class="stat-icon-wrap">🔧</div>
+    <div class="stat-value">{{ servers_maintenance }}</div>
+    <div class="stat-label">Maintenance</div>
+  </div>
+  <div class="stat-card pink">
+    <div class="stat-icon-wrap">⚠️</div>
+    <div class="stat-value">{{ open_incidents }}</div>
+    <div class="stat-label">Incident Aktif</div>
+  </div>
+  <div class="stat-card cyan">
+    <div class="stat-icon-wrap">🔔</div>
+    <div class="stat-value">{{ active_alerts }}</div>
+    <div class="stat-label">Alert Aktif</div>
+  </div>
+</div>
+
+<!-- UPTIME CARD -->
+<div class="card mb-3" style="margin-bottom:20px;">
+  <div class="card-body" style="padding:20px 24px;">
+    <div class="d-flex justify-between align-center" style="margin-bottom:12px;">
+      <div>
+        <div style="font-weight:700; font-size:14px; color:var(--text-primary);">Overall System Uptime</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Persentase server yang aktif saat ini</div>
+      </div>
+      <div style="font-size:28px; font-weight:800; background:linear-gradient(135deg,var(--purple-300),var(--pink-300)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">{{ uptime_percent }}%</div>
+    </div>
+    <div class="uptime-bar-wrap">
+      <div class="uptime-bar-fill" style="width:{{ uptime_percent }}%;"></div>
+    </div>
+    <div style="display:flex; gap:20px; margin-top:12px; flex-wrap:wrap;">
+      <span style="font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+        <span class="server-status-dot dot-up"></span> {{ servers_up }} Online
+      </span>
+      <span style="font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+        <span class="server-status-dot dot-down"></span> {{ servers_down }} Offline
+      </span>
+      <span style="font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+        <span class="server-status-dot dot-maintenance"></span> {{ servers_maintenance }} Maintenance
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="grid-2" style="margin-bottom:20px;">
+  <!-- SERVER LIST -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">
+        <span class="card-title-icon" style="background:rgba(139,92,246,0.15);"><i class="fas fa-server" style="color:var(--purple-400);font-size:13px;"></i></span>
+        Status Server
+      </span>
+      <a href="{% url 'server_list' %}" class="btn btn-ghost btn-xs">Lihat Semua <i class="fas fa-arrow-right" style="font-size:10px;"></i></a>
+    </div>
+    {% if servers_list %}
+      <table>
+        <thead>
+          <tr><th>Server</th><th>Tipe</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for server in servers_list %}
+          <tr onclick="location.href='{% url 'server_detail' server.pk %}'" style="cursor:pointer;">
+            <td>
+              <div style="font-weight:600; font-size:13.5px;">{{ server.name }}</div>
+              <div class="td-muted" style="font-family:'JetBrains Mono',monospace; font-size:11px;">{{ server.ip_address }}</div>
+            </td>
+            <td class="td-muted">{{ server.get_server_type_display }}</td>
+            <td>
+              <span class="badge badge-{{ server.status }}">{{ server.get_status_display }}</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🖥️</div>
+        <p>Belum ada server terdaftar</p>
+        <div class="empty-sub"><a href="{% url 'server_create' %}" style="color:var(--purple-400);">Tambah server pertama →</a></div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- INCIDENTS -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">
+        <span class="card-title-icon" style="background:rgba(236,72,153,0.15);"><i class="fas fa-exclamation-triangle" style="color:var(--pink-400);font-size:13px;"></i></span>
+        Incident Terbaru
+      </span>
+      <a href="{% url 'incident_create' %}" class="btn btn-ghost btn-xs"><i class="fas fa-plus"></i> Baru</a>
+    </div>
+    {% if recent_incidents %}
+      <div>
+        {% for incident in recent_incidents %}
+        <div onclick="location.href='{% url 'incident_detail' incident.pk %}'" style="padding:12px 16px; border-bottom:1px solid rgba(255,255,255,0.03); display:flex; justify-content:space-between; align-items:center; cursor:pointer; transition:background 0.15s;" onmouseover="this.style.background='rgba(139,92,246,0.05)'" onmouseout="this.style.background='transparent'">
+          <div>
+            <div style="font-weight:600; font-size:13px; color:var(--text-primary);">{{ incident.title|truncatechars:42 }}</div>
+            <div class="td-muted" style="margin-top:2px;">{{ incident.server.name }} &bull; {{ incident.created_at|timesince }} lalu</div>
+          </div>
+          <span class="badge badge-{{ incident.severity }}">{{ incident.get_severity_display }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state"><div class="empty-icon">✅</div><p>Tidak ada incident aktif</p></div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ALERTS + ONCALL -->
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">
+        <span class="card-title-icon" style="background:rgba(239,68,68,0.12);"><i class="fas fa-bell" style="color:var(--red-400);font-size:13px;"></i></span>
+        Alert Aktif
+      </span>
+      <a href="{% url 'alert_list' %}" class="btn btn-ghost btn-xs">Lihat Semua <i class="fas fa-arrow-right" style="font-size:10px;"></i></a>
+    </div>
+    {% if recent_alerts %}
+      <div>
+        {% for alert in recent_alerts %}
+        <div style="padding:12px 16px; border-bottom:1px solid rgba(255,255,255,0.03);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+              <div style="font-size:13px; font-weight:600;">{{ alert.server.name }}</div>
+              <div class="td-muted" style="margin-top:2px; font-size:12px;">{{ alert.message|truncatechars:52 }}</div>
+            </div>
+            <span class="badge badge-warning" style="margin-left:8px; flex-shrink:0;">{{ alert.get_alert_type_display }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state"><div class="empty-icon">🔔</div><p>Tidak ada alert aktif</p></div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">
+        <span class="card-title-icon" style="background:rgba(16,185,129,0.12);"><i class="fas fa-user-clock" style="color:var(--green-400);font-size:13px;"></i></span>
+        On-Call Hari Ini
+      </span>
+      <a href="{% url 'oncall_list' %}" class="btn btn-ghost btn-xs">Jadwal</a>
+    </div>
+    <div class="card-body">
+      {% if oncall_today %}
+        {% for schedule in oncall_today %}
+        <div class="oncall-card">
+          <div class="oncall-avatar">{{ schedule.user.username|first|upper }}</div>
+          <div>
+            <div style="font-weight:600; font-size:13.5px;">{{ schedule.user.get_full_name|default:schedule.user.username }}</div>
+            <div class="td-muted" style="font-size:12px;">{{ schedule.start_date }} — {{ schedule.end_date }}</div>
+            {% if schedule.notes %}<div style="font-size:11px; color:var(--text-muted); margin-top:2px;">{{ schedule.notes }}</div>{% endif %}
+          </div>
+          <span class="badge badge-success" style="margin-left:auto;">Aktif</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state" style="padding:28px 20px;">
+          <div class="empty-icon">📅</div>
+          <p>Tidak ada jadwal on-call hari ini</p>
+          <a href="{% url 'oncall_create' %}" class="btn btn-secondary btn-sm" style="margin-top:14px;"><i class="fas fa-plus"></i> Tambah Jadwal</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
