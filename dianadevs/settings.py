@@ -9,6 +9,9 @@ SECRET_KEY = config('SECRET_KEY', default='django-insecure-xxxxxxxxxxxxx')
 DEBUG = config('DEBUG', default=False, cast=bool)
 
 ALLOWED_HOSTS = ['.railway.app', 'localhost', '127.0.0.1']
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.railway.app',
+]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
