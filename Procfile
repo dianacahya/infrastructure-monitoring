@@ -1,0 +1,1 @@
+web: gunicorn dianadevs.wsgi --log-file -
