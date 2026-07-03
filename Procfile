@@ -1,2 +1,1 @@
-release: python manage.py collectstatic --noinput
-web: gunicorn dianadevs.wsgi --log-file -
+web: python manage.py collectstatic --noinput && gunicorn dianadevs.wsgi --timeout 120 --log-file -
